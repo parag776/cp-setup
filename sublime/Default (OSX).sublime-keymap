@@ -1,0 +1,14 @@
+[
+    {
+        "keys": ["super+`"],
+        "command": "toggle_terminus_panel"
+    },
+    {
+        "keys": ["super+b"],
+        "command": "cp_file_io_run"
+    },
+    {
+        "keys": ["super+shift+b"],
+        "command": "cp_interactive_run"
+    }
+]

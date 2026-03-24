@@ -1,0 +1,14 @@
+{
+	"ignored_packages":
+	[
+		"Vintage",
+	],
+	"file_exclude_patterns":
+	[
+		"sol",
+		"*.o",
+		"*.out",
+		"*.gch",
+	],
+	"save_on_focus_lost": true,
+}

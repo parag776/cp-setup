@@ -1,0 +1,18 @@
+<snippet>
+    <content><![CDATA[
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    $0
+
+    return 0;
+}
+]]></content>
+    <tabTrigger>template</tabTrigger>
+    <scope>source.c++</scope>
+    <description>CP Template</description>
+</snippet>
