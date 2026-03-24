@@ -1,0 +1,77 @@
+name: Test CP Debug Template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ---------- Linux ----------
+      - name: Install GCC (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++
+
+      - name: Compile and run tests (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          g++ -std=c++17 -O2 -DLOCAL tests/test_debug.cpp -o tests/test_debug
+          ./tests/test_debug 2>tests/actual_output.txt
+          diff tests/expected_output.txt tests/actual_output.txt
+          echo "Linux tests passed!"
+
+      # ---------- macOS ----------
+      - name: Install GCC (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install gcc
+
+      - name: Compile and run tests (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          # Find the g++ binary installed by Homebrew
+          GPP=$(ls /opt/homebrew/bin/g++-* /usr/local/bin/g++-* 2>/dev/null | grep -E 'g\+\+-[0-9]+$' | sort -t- -k2 -n | tail -1)
+          if [ -z "$GPP" ]; then
+            echo "ERROR: Could not find Homebrew g++"
+            exit 1
+          fi
+          echo "Using: $GPP"
+          SYSROOT=$(xcrun --show-sdk-path)
+          $GPP -std=c++17 -O2 -DLOCAL --sysroot="$SYSROOT" tests/test_debug.cpp -o tests/test_debug
+          ./tests/test_debug 2>tests/actual_output.txt
+          diff tests/expected_output.txt tests/actual_output.txt
+          echo "macOS tests passed!"
+
+      # ---------- Windows ----------
+      - name: Install MSYS2 (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install msys2 --no-progress -y
+          C:\msys64\usr\bin\bash.exe -lc "pacman -Syu --noconfirm"
+          C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm mingw-w64-x86_64-gcc"
+
+      - name: Compile and run tests (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          C:\msys64\mingw64\bin\g++.exe -std=c++17 -O2 -DLOCAL tests\test_debug.cpp -o tests\test_debug.exe
+          tests\test_debug.exe 2>tests\actual_output.txt
+          fc tests\expected_output.txt tests\actual_output.txt
+          if errorlevel 1 (
+            echo Windows tests FAILED!
+            exit /b 1
+          )
+          echo Windows tests passed!
